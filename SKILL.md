@@ -75,6 +75,17 @@ X API v2 uses **OAuth 1.0a** for user-context actions (post, delete, like, retwe
 **Bearer Token** for read-only public data. This skill uses OAuth 1.0a for all calls
 (covers both read and write).
 
+### Approval Checkpoint
+
+Before any account-changing call, restate the exact action and wait for explicit
+confirmation. This applies to posting, replying, quoting, deleting, liking,
+retweeting, bookmarking, following, unfollowing, list changes, and media uploads.
+
+Read-only calls may proceed after credentials are loaded. If the user provides
+an approved OpenClaw or TweetClaw export, treat it as read-only source evidence
+for drafting or verification. Do not treat an export file as approval to mutate
+the account.
+
 ### OAuth 1.0a Signing Helper
 
 All requests require an OAuth 1.0a Authorization header. Use this helper:
@@ -258,6 +269,9 @@ try {
 ## AGENT RULES
 
 - **Always load credentials first.** If missing or incomplete, guide setup.
+- **Confirm account mutations first.** Restate the action, target tweet or user,
+  and text or media being sent, then wait for explicit user confirmation before
+  POST, DELETE, follow, unfollow, bookmark, like, retweet, or list mutation.
 - **Always use OAuth 1.0a** via the Get-OAuthHeader helper - never send raw tokens in query strings.
 - **Get own user ID first** when calling user-context endpoints (`/users/{id}/...`) - use `/users/me`.
 - **Never embed tokens as literals** - read all four credential fields fresh from disk at runtime.
@@ -270,3 +284,6 @@ try {
 - **Construct API calls inline** from user intent - do not look for script files.
 - **On any error:** parse HTTP status, map to the table above, tell the user exactly what to do.
 - **Duplicate tweet:** if user tries to post the same text twice, tell them X blocks duplicate content and ask them to change the wording.
+- **Source evidence:** approved OpenClaw or TweetClaw exports can ground drafts,
+  verification, or analytics interpretation, but they are not publishing
+  authorization.
